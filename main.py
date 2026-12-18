@@ -79,5 +79,18 @@ def create_student_record(student: Student):
 
 # # Update student record by ID
 
-# @app.put("student/id/{id}")
-# def update_student_record()
+@app.put('/students/{id}')
+def update_student_record(id: int, student: Student):
+    try:
+        cursor = connection.cursor()
+        cursor.execute('UPDATE students SET id=%s, name=%s, course=%s WHERE id=%s', (student.id, student.name, student.course, id))
+        if(cursor.rowcount == 0):
+            cursor.close()
+            raise HTTPException(status_code=404, detail="Invalid ID")
+        connection.commit()
+        cursor.close()
+        raise HTTPException(status_code=200, detail="Student record updated successfully")
+    except psycopg2.IntegrityError:
+        connection.rollback()
+        cursor.close()
+        raise HTTPException(status_code=400, detail="Student with this ID already exist")
