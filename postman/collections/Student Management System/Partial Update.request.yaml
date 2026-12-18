@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://127.0.0.1:8000/students/102
+method: PATCH
+body:
+  type: json
+  content: "{\r\n    \"name\":\"Elon Musk\"\r\n}"
+order: 6000
