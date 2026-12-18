@@ -1,5 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,HTTPException
 import psycopg2   # Client is a browser , and uvicorn is software server.both run on single local machine.so URL 127.0.0.1:8000 is universal address for both client and server for local machine.
+from pydantic import BaseModel
+
 app = FastAPI()
 
 # @app.get("/users")
@@ -15,7 +17,13 @@ connection = psycopg2.connect(
     password = 'database' #Ankit@8865
     )
 
-# Get All Students'
+class Student(BaseModel):
+    id: int
+    name: str
+    course: str
+
+# Get All Students
+
 @app.get("/students")
 def get_all_students():
     cursor = connection.cursor()  # Cursor is object of postgresql database which is used to execute queries and fetch data from database.
@@ -39,11 +47,37 @@ def get_all_students():
 
 @app.get("/students/{id}") 
 def get_single_student(id: int):
-    cursor = connection.cursor()
-    cursor.execute('SELECT * FROM students WHERE id = %s', (id,))  # Execute the query to fetch a single student by ID.,
-    row = cursor.fetchone()
-    return {
-        'id': row[0],
-        'name': row[1],
-        'course': row[2]
-    }
+    try:
+        cursor = connection.cursor()
+        cursor.execute('SELECT * FROM students WHERE id = %s', (id,))  # Execute the query to fetch a single student by ID.,
+        row = cursor.fetchone()
+        cursor.close()
+        return {
+            'id': row[0],
+            'name': row[1],
+            'course': row[2]
+        }
+    except:
+        raise HTTPException(status_code=404, detail="ID not found")
+
+# Create a new student
+
+@app.post("/students")
+# def create_student_record(student: dict):
+def create_student_record(student: Student):
+    try:
+        cursor = connection.cursor()
+        cursor.execute('INSERT INTO students VALUES(%s, %s, %s)', (student.id, student.name, student.course))
+        connection.commit()  # Because  we do changes into Database so we need to commit the changes into database.In Get method ,read only so no need to commit changes into database.
+        cursor.close()
+        raise HTTPException(status_code=201, detail="Student record created successfully")
+    except psycopg2.IntegrityError:
+        connection.rollback()  # Rollback the transaction to avoid leaving the database in an inconsistent state
+        cursor.close()
+        raise HTTPException(status_code=400, detail="Student with this ID already exists")
+
+
+# # Update student record by ID
+
+# @app.put("student/id/{id}")
+# def update_student_record()
