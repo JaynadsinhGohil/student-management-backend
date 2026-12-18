@@ -31,6 +31,19 @@ def get_all_students():
             "name": row[1],
             'course': row[2]
         })
+    cursor.close()  
     return result
     # return output:Ex.,  [{'id': 1, 'name': 'John Doe', 'course': 'Computer Science'}, {'id': 2, 'name': 'Jane Smith', 'course': 'Mathematics'}]
     
+# Get Single Student by ID
+
+@app.get("/students/{id}") 
+def get_single_student(id: int):
+    cursor = connection.cursor()
+    cursor.execute('SELECT * FROM students WHERE id = %s', (id,))  # Execute the query to fetch a single student by ID.,
+    row = cursor.fetchone()
+    return {
+        'id': row[0],
+        'name': row[1],
+        'course': row[2]
+    }
