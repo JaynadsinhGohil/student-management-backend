@@ -1,21 +1,37 @@
 from fastapi import FastAPI,HTTPException
 import psycopg2   # Client is a browser , and uvicorn is software server.both run on single local machine.so URL 127.0.0.1:8000 is universal address for both client and server for local machine.
 from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
+from dotenv import load_dotenv
+import os  # its single module which is used to access environment variables from .env file.
+
+load_dotenv()
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allows all origins
+    allow_credentials = False,  # Disables sending cookies and authentication headers
+    allow_methods=["*"],  # Allows all HTTP methods (GET, POST, PUT, DELETE, etc.)
+    allow_headers=["*"],  # Allows all headers
+)
+
 
 # @app.get("/users")
 # def get_users():
 #     return {'message': 'welocome to fastapi'}
 
 
-connection = psycopg2.connect(
-    host='localhost',
-    port = '5432',
-    database ='postgres',
-    user = 'postgres',
-    password = 'database' #Ankit@8865
-    )
+# connection = psycopg2.connect(
+#     host='localhost',
+#     port = '5432',
+#     database ='postgres',
+#     user = 'postgres',
+#     password = 'database' 
+#     )
+
+connection = psycopg2.connect(os.getenv('DATABASE_URL'))
 
 class Student(BaseModel):
     id: int = None
@@ -42,6 +58,7 @@ def get_all_students():
         })
     cursor.close()  
     return result
+    
     # return output:Ex.,  [{'id': 1, 'name': 'John Doe', 'course': 'Computer Science'}, {'id': 2, 'name': 'Jane Smith', 'course': 'Mathematics'}]
     
 # Get Single Student by ID
